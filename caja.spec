@@ -1,20 +1,21 @@
 #
 # Conditional build:
-%bcond_without	apidocs		# disable gtk-doc
+%bcond_without	apidocs		# gtk-doc based API documentation
 
 Summary:	File manager for MATE
 Summary(pl.UTF-8):	Zarządca plików dla środowiska MATE
 Name:		caja
-Version:	1.28.0
-Release:	2
+Version:	1.28.1
+Release:	1
 License:	GPL v2+ and LGPL v2+
 Group:		X11/Applications
-Source0:	https://pub.mate-desktop.org/releases/1.28/%{name}-%{version}.tar.xz
-# Source0-md5:	942a306b88f518352020e75f7166ef74
+#Source0Download: https://github.com/mate-desktop/caja/releases
+Source0:	https://github.com/mate-desktop/caja/releases/download/v%{version}/%{name}-%{version}.tar.xz
+# Source0-md5:	45dc3c7ac6d1b92d0d100aae242485b3
 URL:		https://wiki.mate-desktop.org/mate-desktop/applications/caja/
 BuildRequires:	autoconf >= 2.54
 BuildRequires:	autoconf-archive
-BuildRequires:	automake >= 1:1.9
+BuildRequires:	automake >= 1:1.11
 BuildRequires:	cairo-gobject-devel
 BuildRequires:	desktop-file-utils
 BuildRequires:	exempi-devel >= 1.99.5
@@ -45,19 +46,19 @@ BuildRequires:	xorg-lib-libXrender-devel
 BuildRequires:	xz
 Requires(post,postun):	desktop-file-utils
 Requires(post,postun):	gtk-update-icon-cache
-Requires:	%{name}-libs = %{version}-%{release}
-Requires:	exempi >= 1.99.5
-Requires:	gdk-pixbuf2 >= 2.36.5
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:	exempi%{?_isa} >= 1.99.5
+Requires:	gdk-pixbuf2%{?_isa} >= 2.36.5
 Requires:	gsettings-desktop-schemas
-Requires:	gtk-layer-shell >= 0.8.0
+Requires:	gtk-layer-shell%{?_isa} >= 0.8.0
 Requires:	gvfs
 Requires:	hicolor-icon-theme
-Requires:	libexif >= 1:0.6.14
-Requires:	libnotify >= 0.7.0
-Requires:	libxml2 >= 2.4.7
-Requires:	mate-desktop >= 1.17.3
+Requires:	libexif%{?_isa} >= 1:0.6.14
+Requires:	libnotify%{?_isa} >= 0.7.0
+Requires:	libxml2%{?_isa} >= 2.4.7
+Requires:	mate-desktop%{?_isa} >= 1.17.3
 Requires:	mate-icon-theme
-Requires:	pango >= 1:1.1.2
+Requires:	pango%{?_isa} >= 1:1.1.2
 Requires:	shared-mime-info
 Suggests:	caja-extension-atril
 Suggests:	caja-extension-engrampa
@@ -91,8 +92,8 @@ Summary:	Library for caja extensions
 Summary(pl.UTF-8):	Biblioteka dla rozszerzeń caja
 License:	LGPL v2+
 Group:		Development/Libraries
-Requires:	glib2 >= 1:2.58.1
-Requires:	gtk+3 >= 3.22
+Requires:	glib2%{?_isa} >= 1:2.58.1
+Requires:	gtk+3%{?_isa} >= 3.22
 Obsoletes:	mate-file-manager-extensions < 1.8.0
 Obsoletes:	mate-file-manager-libs < 1.8.0
 
@@ -108,9 +109,9 @@ Summary:	Support for developing caja extensions
 Summary(pl.UTF-8):	Pliki do tworzenia rozszerzeń caja
 License:	LGPL v2+
 Group:		Development/Libraries
-Requires:	%{name}-libs = %{version}-%{release}
-Requires:	glib2-devel >= 1:2.58.1
-Requires:	gtk+3-devel >= 3.22
+Requires:	%{name}-libs%{?_isa} = %{version}-%{release}
+Requires:	glib2-devel%{?_isa} >= 1:2.58.1
+Requires:	gtk+3-devel%{?_isa} >= 3.22
 Obsoletes:	mate-file-manager-devel < 1.8.0
 
 %description devel
@@ -139,9 +140,11 @@ Dokumentacja API biblioteki libcaja-extension.
 %setup -q
 
 %build
-%{?with_apidocs:%{__gtkdocize}}
+%if %{with apidocs}
+%{__gtkdocize}
+%endif
 %{__libtoolize}
-%{__aclocal}
+%{__aclocal} -I m4
 %{__autoconf}
 %{__autoheader}
 %{__automake}
@@ -229,13 +232,13 @@ rm -rf $RPM_BUILD_ROOT
 
 %files libs
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libcaja-extension.so.*.*.*
-%attr(755,root,root) %ghost %{_libdir}/libcaja-extension.so.1
+%{_libdir}/libcaja-extension.so.*.*.*
+%ghost %{_libdir}/libcaja-extension.so.1
 %{_libdir}/girepository-1.0/Caja-2.0.typelib
 
 %files devel
 %defattr(644,root,root,755)
-%attr(755,root,root) %{_libdir}/libcaja-extension.so
+%{_libdir}/libcaja-extension.so
 %{_includedir}/caja
 %{_datadir}/gir-1.0/Caja-2.0.gir
 %{_pkgconfigdir}/libcaja-extension.pc
